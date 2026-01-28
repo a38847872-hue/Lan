@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import shlex
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -18,11 +20,25 @@ CommandSpec = Dict[str, Any]
 
 def _load_config(path: Path) -> Dict[str, Any]:
     if not path.exists():
-        raise FileNotFoundError(
-            f"Config not found: {path}. Copy config.json.example to config.json and edit it."
-        )
+        raise FileNotFoundError(f"Config not found: {path}.")
     with path.open("r", encoding="utf-8") as handle:
         return json.load(handle)
+
+
+def _ensure_config(path: Path) -> None:
+    if path.exists():
+        return
+
+    example_path = path.with_name("config.json.example")
+    if example_path.exists():
+        shutil.copyfile(example_path, path)
+        print(
+            f"Created {path} from {example_path}. Edit it to set your hotkeys, then rerun."
+        )
+    else:
+        raise FileNotFoundError(
+            f"Config not found: {path}. Create it based on config.json.example."
+        )
 
 
 def _launch_command(command: Any, *, cwd: str | None, shell: bool | None) -> None:
@@ -76,6 +92,7 @@ def main() -> int:
     args = parser.parse_args()
 
     config_path = Path(args.config)
+    _ensure_config(config_path)
     config = _load_config(config_path)
     actions = _parse_hotkeys(config)
 
@@ -93,4 +110,10 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        sys.exit(main())
+    except Exception as exc:  # noqa: BLE001
+        print(f"Error: {exc}")
+        if os.name == "nt":
+            input("Press Enter to exit...")
+        sys.exit(1)

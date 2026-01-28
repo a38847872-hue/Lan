@@ -11,7 +11,7 @@ A lightweight global hotkey launcher that runs your apps with keyboard shortcuts
 python -m pip install -r requirements.txt
 ```
 
-3. Copy the sample config and edit it:
+3. Copy the sample config and edit it (or let the app auto-create it on first run):
 
 ```bash
 cp config.json.example config.json
