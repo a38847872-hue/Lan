@@ -1,0 +1,10 @@
+{
+  "hotkeys": {
+    "<ctrl>+<alt>+n": {
+      "command": "C:/Windows/System32/notepad.exe"
+    },
+    "<ctrl>+<alt>+c": {
+      "command": "calc"
+    }
+  }
+}
